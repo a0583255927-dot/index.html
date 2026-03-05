@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+margin:0;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+font-family:Arial;
+}
+
+img{
+max-width:100%;
+max-height:100vh;
+}
+
+#joke{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) rotate(-20deg);
+font-size:60px;
+color:yellow;
+font-weight:bold;
+display:none;
+text-align:center;
+text-shadow:0 0 20px black;
+}
+
+</style>
+</head>
+
+<body>
+
+<img src="https://i.postimg.cc/7h5qyD48/IMG-20260305-WA0044(1).jpg">
+
+<div id="joke">
+סתם אחי הכל טוב<br>
+😝🤣
+</div>
+
+<script>
+
+function sleep(ms){
+return new Promise(r=>setTimeout(r,ms));
+}
+
+async function alertSound(){
+
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+await ctx.resume();
+
+const gain = ctx.createGain();
+gain.gain.value = 3.0;
+gain.connect(ctx.destination);
+
+const total = 15000;
+const beep = 1500;
+const silence = 1500;
+
+const start = performance.now();
+
+if(navigator.vibrate){
+navigator.vibrate([1500,1500,1500,1500,1500]);
+}
+
+while(performance.now() - start < total){
+
+const o1 = ctx.createOscillator();
+const o2 = ctx.createOscillator();
+
+o1.frequency.value = 853;
+o2.frequency.value = 960;
+
+o1.type="sine";
+o2.type="sine";
+
+o1.connect(gain);
+o2.connect(gain);
+
+o1.start();
+o2.start();
+
+await sleep(beep);
+
+o1.stop();
+o2.stop();
+
+await sleep(silence);
+}
+
+ctx.close();
+}
+
+window.onload = () => {
+
+alertSound();
+
+setTimeout(()=>{
+document.getElementById("joke").style.display="block";
+},10000);
+
+};
+
+</script>
+
+</body>
+</html>
