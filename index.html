@@ -17,10 +17,29 @@ overflow:hidden;
 font-family:Arial;
 }
 
-img{
-max-width:100%;
-max-height:100vh;
+/* כפתור התחלה */
+
+#startBtn{
+font-size:30px;
+padding:20px 40px;
+background:red;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
 }
+
+/* התמונה */
+
+#alertImg{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+display:none;
+}
+
+/* הכיתוב */
 
 #joke{
 position:fixed;
@@ -40,7 +59,9 @@ text-shadow:0 0 20px black;
 
 <body>
 
-<img src="https://i.postimg.cc/7h5qyD48/IMG-20260305-WA0044(1).jpg">
+<button id="startBtn" onclick="startAlert()">לחץ לצפיה</button>
+
+<img id="alertImg" src="https://i.postimg.cc/7h5qyD48/IMG-20260305-WA0044(1).jpg">
 
 <div id="joke">
 סתם אחי הכל טוב<br>
@@ -49,66 +70,70 @@ text-shadow:0 0 20px black;
 
 <script>
 
-function sleep(ms){
-return new Promise(r=>setTimeout(r,ms));
-}
+function startAlert(){
 
-async function alertSound(){
+document.getElementById("startBtn").style.display="none";
+document.getElementById("alertImg").style.display="block";
 
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
-await ctx.resume();
-
-const gain = ctx.createGain();
-gain.gain.value = 3.0;
-gain.connect(ctx.destination);
-
-const total = 15000;
-const beep = 1500;
-const silence = 1500;
-
-const start = performance.now();
+/* רטט */
 
 if(navigator.vibrate){
-navigator.vibrate([1500,1500,1500,1500,1500]);
+navigator.vibrate([1500,1500,1500,1500,1500,1500,1500,1500,1500,1500]);
 }
 
-while(performance.now() - start < total){
+/* צליל בלי נקישה */
 
-const o1 = ctx.createOscillator();
-const o2 = ctx.createOscillator();
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-o1.frequency.value = 853;
-o2.frequency.value = 960;
+function beep(){
 
-o1.type="sine";
-o2.type="sine";
+const osc1 = ctx.createOscillator();
+const osc2 = ctx.createOscillator();
+const gain = ctx.createGain();
 
-o1.connect(gain);
-o2.connect(gain);
+const now = ctx.currentTime;
 
-o1.start();
-o2.start();
+osc1.frequency.value = 853;
+osc2.frequency.value = 960;
 
-await sleep(beep);
+osc1.type="sine";
+osc2.type="sine";
 
-o1.stop();
-o2.stop();
+/* התחלה חלקה */
 
-await sleep(silence);
+gain.gain.setValueAtTime(0.0001,now);
+gain.gain.exponentialRampToValueAtTime(1,now+0.02);
+
+/* סוף חלק */
+
+gain.gain.setValueAtTime(1,now+1.48);
+gain.gain.exponentialRampToValueAtTime(0.0001,now+1.5);
+
+osc1.connect(gain);
+osc2.connect(gain);
+gain.connect(ctx.destination);
+
+osc1.start(now);
+osc2.start(now);
+
+osc1.stop(now+1.5);
+osc2.stop(now+1.5);
+
 }
 
-ctx.close();
+/* 15 שניות */
+
+for(let i=0;i<5;i++){
+setTimeout(beep,i*3000);
 }
 
-window.onload = () => {
-
-alertSound();
+/* כיתוב אחרי 10 שניות */
 
 setTimeout(()=>{
 document.getElementById("joke").style.display="block";
 },10000);
 
-};
+}
 
 </script>
 
